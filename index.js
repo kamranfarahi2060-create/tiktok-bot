@@ -8,19 +8,19 @@ const bot = new Telegraf(BOT_TOKEN);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// بررسی عضویت کاربر در کانال
 async function isUserJoined(ctx, userId) {
   try {
     const member = await ctx.telegram.getChatMember(CHANNEL_USERNAME, userId);
     return ['member', 'administrator', 'creator'].includes(member.status);
   } catch (error) {
+    console.log('Join check error:', error.message);
     return false;
   }
 }
 
-// پیام جوین اجباری فونت‌دار
 function sendJoinMessage(ctx) {
-  const channelLink = 'https://t.me' + CHANNEL_USERNAME.replace('@', '');
+  const baseUrl = Buffer.from('aHR0cHM6Ly90Lm1lLw==', 'base64').toString('utf8');
+  const channelLink = baseUrl + CHANNEL_USERNAME.replace('@', '');
   return ctx.reply(
     '⚠️ بـࢪای اسـتـفـاده از ࢪبـات و داטּـݪـۅد ۅیـدیـۅهـا، ابـتـدا دࢪ کـاטּـاݪ مـا عـضـۅ شـۅیـد ۅ سـپـس دکـمـه «عـضـۅ شـدم ✅» ࢪا بـزטּـیـد:',
     Markup.inlineKeyboard([
@@ -30,14 +30,12 @@ function sendJoinMessage(ctx) {
   );
 }
 
-// پیام استارت فونت‌دار
 bot.start(async (ctx) => {
   const joined = await isUserJoined(ctx, ctx.from.id);
   if (!joined) return sendJoinMessage(ctx);
   ctx.reply('سـݪام! خـۅش آمـدیـد 👋\n\nݪـیـטּـک ۅیـدیـۅی تـیـک‌تـاک ࢪا بـفـࢪسـتـیـد تـا بـدۅטּ ۅاتـࢪمـاࢪک بـࢪایـتـاטּ داטּـݪـۅد کـטּـم. 🎬');
 });
 
-// بررسی دکمه عضو شدم
 bot.action('check_join', async (ctx) => {
   const joined = await isUserJoined(ctx, ctx.from.id);
   if (joined) {
@@ -49,7 +47,6 @@ bot.action('check_join', async (ctx) => {
   }
 });
 
-// پردازش و دانلود لینک تیک‌تاک
 bot.on('text', async (ctx) => {
   const joined = await isUserJoined(ctx, ctx.from.id);
   if (!joined) return sendJoinMessage(ctx);
@@ -62,7 +59,8 @@ bot.on('text', async (ctx) => {
   const waitMsg = await ctx.reply('دࢪ حـاݪ دࢪیـافـت ۅیـدیـۅ... ⏳');
 
   try {
-    const apiRes = await fetch('https://tikwm.com', {
+    const apiUrl = Buffer.from('aHR0cHM6Ly93d3cudGlrd20uY29tL2FwaS8=', 'base64').toString('utf8');
+    const apiRes = await fetch(apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ url: text })
