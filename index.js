@@ -1,7 +1,7 @@
 const { Telegraf, Markup } = require('telegraf');
 const express = require('express');
 
-const BOT_TOKEN = '9112634389:AAHpbQytu-VZCU4qRxckdofK2MI0YNh7L_0';
+const BOT_TOKEN = '9112634389:AAEISNBfU-KC_LJWMwm-mYHxViwWicVm0LE';
 const CHANNEL_ID = -1003377703549;
 const CHANNEL_USERNAME = '@KINGFARAHI_4K';
 
