@@ -2,20 +2,20 @@ const { Telegraf, Markup } = require('telegraf');
 const express = require('express');
 
 const BOT_TOKEN = '9112634389:AAHpbQytu-VZCU4qRxckdofK2MI0YNh7L_0';
-const CHANNEL_ID = '-1003377703549';
+const CHANNEL_ID = -1003377703549;
 const CHANNEL_USERNAME = '@KINGFARAHI_4K';
 
 const bot = new Telegraf(BOT_TOKEN);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-async function isUserJoined(ctx, userId) {
+async function checkMembership(ctx, userId) {
   try {
     const member = await ctx.telegram.getChatMember(CHANNEL_ID, userId);
-    return ['member', 'administrator', 'creator'].includes(member.status);
+    const ok = ['member', 'administrator', 'creator'].includes(member.status);
+    return { ok, reason: member.status };
   } catch (error) {
-    console.log('Join check error:', error.message);
-    return false;
+    return { ok: false, reason: error.description || error.message };
   }
 }
 
@@ -32,25 +32,25 @@ function sendJoinMessage(ctx) {
 }
 
 bot.start(async (ctx) => {
-  const joined = await isUserJoined(ctx, ctx.from.id);
-  if (!joined) return sendJoinMessage(ctx);
+  const res = await checkMembership(ctx, ctx.from.id);
+  if (!res.ok) return sendJoinMessage(ctx);
   ctx.reply('سـݪام! خـۅش آمـدیـد 👋\n\nݪـیـטּـک ۅیـدیـۅی تـیـک‌تـاک ࢪا بـفـࢪسـتـیـد تـا بـدۅטּ ۅاتـࢪمـاࢪک بـࢪایـتـاטּ داטּـݪـۅد کـטּـم. 🎬');
 });
 
 bot.action('check_join', async (ctx) => {
-  const joined = await isUserJoined(ctx, ctx.from.id);
-  if (joined) {
+  const res = await checkMembership(ctx, ctx.from.id);
+  if (res.ok) {
     await ctx.answerCbQuery('عـضـۅیـت شـمـا تـایـیـد شـد! ✅');
     await ctx.deleteMessage().catch(() => {});
     ctx.reply('مـمـטּـۅטּ از عـضـۅیـت شـمـا! حـاݪا ݪـیـטּـک ۅیـدیـۅی تـیـک‌تـاک ࢪا بـفـࢪسـتـیـد. 🎬');
   } else {
-    await ctx.answerCbQuery('❌ هـטּـۅز دࢪ کـاטּـاݪ عـضـۅ טּـشـده‌ایـد!', { show_alert: true });
+    await ctx.answerCbQuery('❌ خطا: ' + res.reason, { show_alert: true });
   }
 });
 
 bot.on('text', async (ctx) => {
-  const joined = await isUserJoined(ctx, ctx.from.id);
-  if (!joined) return sendJoinMessage(ctx);
+  const res = await checkMembership(ctx, ctx.from.id);
+  if (!res.ok) return sendJoinMessage(ctx);
 
   const text = ctx.message.text;
   if (!text.includes('tiktok.com')) {
