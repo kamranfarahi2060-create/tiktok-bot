@@ -2,6 +2,7 @@ const { Telegraf, Markup } = require('telegraf');
 const express = require('express');
 
 const BOT_TOKEN = '9112634389:AAHpbQytu-VZCU4qRxckdofK2MI0YNh7L_0';
+const CHANNEL_ID = '-1003377703549';
 const CHANNEL_USERNAME = '@KINGFARAHI_4K';
 
 const bot = new Telegraf(BOT_TOKEN);
@@ -10,7 +11,7 @@ const PORT = process.env.PORT || 3000;
 
 async function isUserJoined(ctx, userId) {
   try {
-    const member = await ctx.telegram.getChatMember(CHANNEL_USERNAME, userId);
+    const member = await ctx.telegram.getChatMember(CHANNEL_ID, userId);
     return ['member', 'administrator', 'creator'].includes(member.status);
   } catch (error) {
     console.log('Join check error:', error.message);
